@@ -297,3 +297,124 @@ body.motion-off .preview img { view-transition-name: none; }
 }
 
 .viewport-surface.crt-mode.page-transition .crt-surface { filter: none; }
+
+.purchase .button {
+  margin-top: 0;
+}
+body:not(.visual-ready) [data-copy-contact] {
+  display: none;
+}
+
+/* Direct purchase and the public contact page share the same contact list. */
+.text-link, .direct-contacts a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+html:has(#purchase-dialog[open]) {
+  overflow: hidden;
+}
+#purchase-dialog {
+  width: 460px;
+  max-height: calc(100dvh - 32px);
+  padding: 0;
+  background: var(--panel);
+  color: var(--ink);
+  overscroll-behavior: contain;
+}
+#purchase-dialog::backdrop {
+  background: rgb(0 0 0 / 76%);
+}
+.purchase-panel {
+  padding: 0 24px 20px;
+}
+.purchase-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 -24px 20px;
+  padding-left: 24px;
+  background: var(--panel-high);
+  color: var(--ink);
+}
+.purchase-heading .mono {
+  font-weight: 600;
+}
+#close-purchase {
+  width: 44px;
+  height: 44px;
+  font-size: 26px;
+  outline-offset: -4px;
+}
+#close-purchase:hover {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+#purchase-info {
+  font-size: 14px;
+  margin-top: 6px;
+}
+.contact-page > div:first-child {
+  max-width: 28em;
+}
+.contact-page > div:last-child {
+  flex: 1;
+  max-width: 520px;
+}
+.direct-contacts {
+  border-top: 1px solid var(--edge);
+  margin: 0;
+}
+.purchase-panel .direct-contacts {
+  margin-top: 18px;
+}
+.direct-contacts > div {
+  display: grid;
+  grid-template-columns: 66px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--edge) 36%, transparent);
+}
+.direct-contacts dt {
+  color: var(--secondary);
+  font-size: 13px;
+}
+.direct-contacts dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+  font: 14px/1.5 var(--mono);
+}
+.direct-contacts [data-contact] {
+  user-select: all;
+  -webkit-user-select: all;
+}
+.direct-contacts .button {
+  width: 72px;
+  padding: 8px 0;
+}
+.direct-contacts .button:hover {
+  background: var(--panel-high);
+  color: var(--ink);
+}
+@media (max-width: 850px) {
+  .contact-section.contact-page {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .contact-page > div:last-child {
+    max-width: none;
+  }
+}
+@media (max-width: 480px) {
+  .purchase-panel { padding: 0 14px 16px; }
+  .purchase-heading { margin: 0 -14px 14px; padding-left: 14px; }
+  .purchase-heading .mono { font-size: 11px; }
+  .direct-contacts > div {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 3px 6px;
+  }
+  .direct-contacts dt { font-size: 12px; }
+  .direct-contacts dd { font-size: 13px; }
+  .direct-contacts dd:last-child { grid-area: 1 / 2 / 3 / 3; }
+  .direct-contacts .button { width: 58px; }
+}

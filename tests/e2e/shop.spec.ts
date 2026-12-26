@@ -1,20 +1,45 @@
 import { visualClick as click } from "./visual-click";
-import { test, expect, type Page, type Locator } from "@playwright/test";
+import { test, expect, type Page } from "@playwright/test";
 import type { AdminOrder } from "../../shared/catalog";
 import siteConfig from "../../public/site-config.json" with { type: "json" };
+
+async function openContactPurchase(page: Page, url: string) {
+  const requests: string[] = [];
+  await page.route(
+    ({ pathname }) =>
+      pathname === "/site-config.json" || pathname.startsWith("/api/"),
+    (route) => {
+      requests.push(route.request().url());
+      return route.abort();
+    },
+  );
+  await visit(page, url);
+  const buy = page.locator("#buy");
+  await expect(buy).toHaveAccessibleName("联系购买");
+  await expect(buy).toBeEnabled();
+  await click(buy);
+  const dialog = page.locator("#purchase-dialog");
+  await expect(dialog).toBeVisible();
+  for (const channel of ["wechat", "qq"] as const) {
+    const account = dialog.locator(`[data-contact="${channel}"]`);
+    await expect(account).toBeVisible();
+    await expect(account).toHaveText(siteConfig[channel]);
+  }
+  expect(requests).toEqual([]);
+  return dialog;
+}
 
 test("生产构建：外部样式、真实联系方式、严格 CSP 与响应式视觉", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1440, height: 1000 });
-  await visit(page, "http://127.0.0.1:4183/plugins/spectral-corruptor/");
-  await page.evaluate(() => document.fonts.ready);
-  const buy = page.getByRole("button", { name: "创建订单并购买" });
-  if (siteConfig.apiBase) await expect(buy).toBeEnabled();
-  else {
-    await expect(buy).toBeDisabled();
-    await expect(page.locator("#setup-notice")).toBeVisible();
-  }
+  const dialog = await openContactPurchase(
+    page,
+    "http://127.0.0.1:4183/plugins/spectral-corruptor/",
+  );
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+  await expect(page.locator("#buy")).toBeFocused();
 
   expect(
     await page.evaluate(
@@ -47,26 +72,15 @@ test("生产构建：外部样式、真实联系方式、严格 CSP 与响应式
   });
 });
 
-async function testContacts(page: Page) {
-  await page.route("**/site-config.json", (route) =>
-    route.fulfill({ json: { qq: "TEST_ONLY_QQ", wechat: "TEST_ONLY_WECHAT" } }),
-  );
-}
-test("未配置联系方式时阻止购买，实际新付款码与插件图片能加载", async ({
+test("联系购买无需请求配置和后端，旧订单付款码与插件图片能加载", async ({
   page,
 }) => {
-  await page.route("**/site-config.json", (route) =>
-    route.fulfill({ json: { qq: "REPLACE_ME", wechat: "REPLACE_ME" } }),
+  const dialog = await openContactPurchase(
+    page,
+    "/plugins/spectral-corruptor/",
   );
-  await visit(page, "/plugins/spectral-corruptor/");
-  await expect(
-    page.getByRole("button", { name: "创建订单并购买" }),
-  ).toBeDisabled();
-  await expect(
-    page.getByText(
-      "商店正在准备上线，暂未开放购买。有问题请前往联系方式页，通过 QQ / 微信联系我。",
-    ),
-  ).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
   const image = page.getByAltText(
     "Spectral Corruptor 的输入输出频谱、模块信号链和频域效果参数界面",
   );
@@ -91,17 +105,26 @@ test("生产未配置 API 时管理入口保留说明，不跳转到无效域名
   await expect(page.locator("#admin-link")).toBeHidden();
   await expect(page).toHaveURL("http://127.0.0.1:4183/admin/");
 });
-test("真实本地 Worker：创建 → 提交 → 刷新 → 最近订单，不会误报付款确认", async ({
+async function restoreExistingOrder(page: Page) {
+  const response = await page.request.post("http://127.0.0.1:8787/api/orders", {
+    data: { product_id: "spectral-corruptor" },
+  });
+  expect(response.status()).toBe(201);
+  const { order, customer_access_token } = await response.json();
+  await visit(page, `/order/?id=${order.id}`);
+  await page.locator("#restore-token").fill(customer_access_token);
+  await click(page.locator("#restore-button"));
+  await expect(page.locator("#order-status")).toHaveText("等待付款");
+}
+
+test("真实本地 Worker：恢复旧订单 → 提交 → 刷新 → 最近订单，不会误报付款确认", async ({
   page,
 }) => {
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
-  await testContacts(page);
-  await visit(page, "/plugins/spectral-corruptor/");
-  await click(page.getByRole("button", { name: "创建订单并购买" }));
+  await restoreExistingOrder(page);
   await expect(page).toHaveURL(/\/order\/\?id=DO-[A-F0-9]{16}$/);
   const orderUrl = page.url();
-  await expect(page.locator("#order-status")).toHaveText("等待付款");
   await expect(page.locator("#qr-panel img")).toHaveAttribute(
     "src",
     "/assets/newpaymentwx.jpg",
@@ -132,15 +155,11 @@ test("跨设备需要访问凭证，错误凭证不能查看；备份凭证可�
   page,
   browser,
 }) => {
-  await testContacts(page);
-  await visit(page, "/plugins/spectral-corruptor/");
-  await click(page.getByRole("button", { name: "创建订单并购买" }));
-  await expect(page.locator("#order-status")).toHaveText("等待付款");
+  await restoreExistingOrder(page);
   const url = page.url();
   const token = await page.locator("#access-token").inputValue();
   const context = await browser.newContext();
   const other = await context.newPage();
-  await testContacts(other);
   await other.goto(url);
   await expect(other.locator("#restore-section")).toBeVisible();
   await expect(other.locator("#order-content")).toBeHidden();
@@ -168,6 +187,21 @@ test("手机 390px 与 320px 不横向溢出，最近订单中的恶意存储不
       () => document.documentElement.scrollWidth > innerWidth,
     );
     expect(overflow).toBe(false);
+    await click(page.locator("#buy"));
+    const dialog = page.locator("#purchase-dialog");
+    await expect(dialog).toBeVisible();
+    expect(
+      await dialog.evaluate((el) => {
+        const bounds = el.getBoundingClientRect();
+        return (
+          bounds.left >= 0 &&
+          bounds.right <= innerWidth &&
+          el.scrollWidth <= el.clientWidth
+        );
+      }),
+    ).toBe(true);
+    await page.keyboard.press("Escape");
+    await expect(dialog).toBeHidden();
   }
   await page.evaluate(() =>
     localStorage.setItem(
@@ -183,10 +217,7 @@ test("手机 390px 与 320px 不横向溢出，最近订单中的恶意存储不
   await expect(page.locator("#recent-list img")).toHaveCount(0);
 });
 test("订单手机布局及输入错误处理", async ({ page }) => {
-  await testContacts(page);
-  await visit(page, "/plugins/spectral-corruptor/");
-  await click(page.getByRole("button", { name: "创建订单并购买" }));
-  await expect(page.locator("#order-status")).toHaveText("等待付款");
+  await restoreExistingOrder(page);
   for (const width of [390, 320]) {
     await page.setViewportSize({ width, height: 844 });
     expect(

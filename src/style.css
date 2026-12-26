@@ -921,6 +921,4 @@ dialog .button {
 .install-notice ul { padding-left: 20px; }
 .install-notice li { margin: 8px 0; }
 .install-help { border-top: 1px solid #65703c; padding-top: 16px; font-weight: 600; }
-.plugin-resources button:disabled { opacity: .45; cursor: not-allowed; }
 @media (max-width: 760px) { .resource-grid { grid-template-columns: 1fr; } .install-notice { padding: 18px; } }
-.plugin-resources button:disabled { color: #929292; border-color: #626262; background: #202020; opacity: 1; }

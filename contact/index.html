@@ -7,7 +7,7 @@
     <meta name="referrer" content="no-referrer" />
     <meta
       name="description"
-      content="Dirty Octopus 独立音频插件商店。Spectral Corruptor，探索频域里的声音。微信付款，人工核验与激活。"
+      content="Dirty Octopus 独立音频插件商店。Spectral Corruptor，探索频域里的声音。通过微信或 QQ 联系购买，人工交付激活码。"
     />
     <meta
       http-equiv="Content-Security-Policy"
@@ -41,28 +41,20 @@
         </nav>
       </header>
       <main id="main">
-        <section class="contact-section" aria-labelledby="contact-title">
+        <section class="contact-section contact-page" aria-labelledby="contact-title">
           <div>
-            <h2 id="contact-title">有问题，直接联系我。</h2>
+            <h2 id="contact-title">直接联系我</h2>
             <p class="muted">
-              购买前可确认插件兼容性；付款后请带上商店订单号。
+              购买插件或咨询兼容性，优先加我微信或 QQ。也欢迎发邮件或在 Discord 上私信我。
             </p>
           </div>
-          <dl class="contacts">
-            <div>
-              <dt>QQ</dt>
-              <dd data-contact="qq">REPLACE_ME</dd>
-            </div>
-            <div>
-              <dt>微信</dt>
-              <dd data-contact="wechat">REPLACE_ME</dd>
-            </div>
-          </dl>
+          <div>
+            <!-- direct-contacts -->
+          </div>
         </section>
         <section
           class="community-panel panel"
           data-community
-          hidden
           aria-labelledby="community-title"
         >
           <div>
@@ -78,8 +70,8 @@
             </p>
           </div>
           <div>
-            <strong data-contact="qqGroup" id="qq-group"></strong
-            ><button id="copy-group" class="button">复制群号</button>
+            <strong data-contact="qqGroup" id="qq-group">__QQ_GROUP__</strong
+            ><button id="copy-group" data-copy-contact="qqGroup" class="button">复制群号</button>
           </div>
         </section>
       </main>
@@ -88,7 +80,7 @@
       </footer>
     </div>
     <noscript
-      ><p class="notice">购买与查看订单需要启用 JavaScript。</p></noscript
+      ><p class="notice">请手动复制上方联系方式。</p></noscript
     >
   </body>
 </html>

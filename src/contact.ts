@@ -1,9 +1,10 @@
-import { $, copy, loadContacts } from "./common";
-void loadContacts();
+import { $, copy } from "./common";
 
-$("#copy-group").addEventListener("click", (event) =>
-  copy(
-    $("#qq-group").textContent || "",
-    event.currentTarget as HTMLButtonElement,
-  ),
-);
+for (const button of document.querySelectorAll<HTMLButtonElement>(
+  "[data-copy-contact]",
+)) {
+  const value = $(
+    `[data-contact="${button.dataset.copyContact}"]`,
+  ).textContent!.trim();
+  button.addEventListener("click", () => copy(value, button));
+}

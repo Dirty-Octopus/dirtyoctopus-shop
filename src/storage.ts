@@ -49,14 +49,3 @@ export function recentOrders(): SavedOrder[] {
   }
   return result.sort((a, b) => b.created_at.localeCompare(a.created_at));
 }
-export function checkStorage() {
-  const key = `${prefix}probe`;
-  try {
-    localStorage.setItem(key, "1");
-    localStorage.removeItem(key);
-  } catch {
-    throw new Error(
-      "浏览器无法保存订单凭证，请允许此网站使用本地存储后再购买。",
-    );
-  }
-}

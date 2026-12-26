@@ -11,13 +11,13 @@
 
 ## 购买与交付
 
-1. 买家创建订单，浏览器保存订单号及 256-bit 随机访问凭证。
-2. 买家使用微信扫码支付 ¥99.90。
-3. 买家打开微信账单，复制“微信支付交易单号”，在订单页提交。
-4. 状态变为 **付款信息已提交，等待人工核验**，并隐藏付款码，避免重复付款。
-5. 买家添加 QQ / 微信，直接发送 **商店订单号、付款截图、Machine ID**。
-6. 你核对自己的微信账单和截图，在管理页标记“付款已核验”。
-7. 你在网站之外生成并通过 QQ / 微信发送 Activation Code，然后标记“已完成”。
+1. 买家在插件详情页点击「联系购买」，优先添加开发者的微信或个人 QQ，也可以使用邮箱或 Discord。
+2. 双方私聊确认付款方式。付款后，买家私发插件里的 Machine ID，开发者核对收款并发送激活码。
+3. 如果买家已付款但没有收到激活码，请先核对付款截图和已有订单，避免重复付款。
+
+购买弹窗和下载链接都直接写在静态页面里，不访问 Worker，也不在浏览器存储新订单。未启用 JavaScript 时，「联系购买」直接打开 `/contact/`。
+
+`/orders/` 和 `/order/?id=…` 保留历史订单、访问凭证恢复及人工核验功能。旧版 API 仍能创建订单。直接联系购买的记录不会出现在订单后台，也不会自动生成支持者条目。
 
 网站不接收 Machine ID、截图或激活码字段。管理员备注也不应存放这些内容。交易单号不构成付款证明；必须核对你自己的微信账单。
 
@@ -25,11 +25,13 @@
 
 | 文件                                   | 用途                                      |
 | -------------------------------------- | ----------------------------------------- |
-| `index.html` / `src/home.ts`           | 商店与本设备订单                          |
+| `index.html` / `src/home.ts`           | 商店首页                                  |
+| `plugins/spectral-corruptor/index.html` | 联系购买、试听、下载和安装说明            |
+| `src/contacts.html`                    | 购买弹窗和联系页共用的联系方式             |
 | `order/index.html` / `src/order.ts`    | 付款、订单状态、凭证恢复                  |
 | `admin/index.html`                     | Pages 上的管理员跳转入口                  |
 | `console/index.html` / `src/admin.ts`  | 构建后只在 Worker `/admin/` 提供管理页面  |
-| `public/site-config.json`              | **公开 API 地址及 QQ / 微信联系方式配置** |
+| `public/site-config.json`              | **公开 API 地址、个人联系方式及 QQ 群**   |
 | `public/assets/newpaymentwx.jpg`       | 最新微信收款码，来源于工作区同名文件      |
 | `public/assets/spectral-corruptor.png` | 插件真实预览图                            |
 | `shared/catalog.ts`                    | 商品目录、服务端金额和状态文案            |
@@ -39,9 +41,9 @@
 | `wrangler.local.jsonc`                 | 仅本地开发配置，无生产自定义域名          |
 | `.github/workflows/pages.yml`          | main 推送后测试、构建、部署 Pages         |
 
-QQ 与微信已经从 Portfolio 读取并填入。后续只改 `public/site-config.json`，重新构建并推送即可。尚未配置 API 地址或不存在有效联系方式时，前端会停止创建订单，避免付款后找不到开发者。
+联系方式取自公开作品集。要更新账号，修改 `public/site-config.json` 的 `wechat`、`qq`、`email` 和 `discord`，重新构建并发布。Vite 会把它们写进 HTML，打开购买弹窗和联系页无需再请求配置。
 
-**收款码已按最新要求改为 `newpaymentwx.jpg`，不再使用旧 `wechat-pay.png` / `WeixinPayCode.png`。** 直接替换 `public/assets/newpaymentwx.jpg`，保持文件名不变。图片展示为原图，没有重绘二维码。上线前必须用微信实际识别一次，核对收款人及应付 ¥99.90；代码测试无法证明微信收款账户或到账能力。
+**旧订单页使用收款码 `newpaymentwx.jpg`。** 直接替换 `public/assets/newpaymentwx.jpg`，保持文件名不变。图片展示为原图，没有重绘二维码。上线前必须用微信实际识别一次，核对收款人及应付 ¥99.90；代码测试无法证明微信收款账户或到账能力。
 
 插件预览图替换 `public/assets/spectral-corruptor.png`。原始工作区图片被忽略，仅提交发布资源副本。主站的原始音频和其他媒体不进入本仓库。
 
@@ -69,7 +71,7 @@ npm run dev
 
 本地管理员没有绕过认证的开关。`npm test` 用临时 RSA 密钥签发 JWT 并模拟 Cloudflare JWKS 响应，验证真正的签名校验逻辑；浏览器管理 UI 测试仅模拟 API 响应。要手动体验生产管理流程，应配置 Access 后在生产或独立测试 Worker 上登录。
 
-生产 API 地址只需填写 `public/site-config.json` 的 `apiBase`，然后重新构建、推送。构建时会同步写入前端与 HTML 的 CSP `connect-src`，不需要再到多个页面修改域名，也不会放行全部 `*.workers.dev`。当前已填写实际 Worker 地址。若将 `apiBase` 留空，仍可发布商品展示页，但会禁用购买并保留管理入口的配置说明。
+生产 API 地址只需填写 `public/site-config.json` 的 `apiBase`，然后重新构建、推送。构建时会同步写入前端与 HTML 的 CSP `connect-src`，不需要再到多个页面修改域名，也不会放行全部 `*.workers.dev`。当前已填写实际 Worker 地址。若将 `apiBase` 留空，联系购买和下载仍可使用。订单查询、支持者和管理入口需要连接 Worker。
 
 本地开发默认连接 `http://127.0.0.1:8787`；可以用 `.env.local` 中的 `VITE_API_BASE` 覆盖公开地址。生产构建只接受不含路径的 HTTPS origin，禁止本地 HTTP 地址。`VITE_` 变量与 `site-config.json` 都是公开数据，**绝不能放 Cloudflare Token、Access 服务凭证或其他 Secret**。
 
@@ -86,7 +88,7 @@ npm run check:launch
 
 - 集成测试使用实际 workerd / Miniflare D1 数据库执行 migration 与参数化 SQL，不是内存 Map 代替数据库。
 - 测试覆盖随机订单、凭证 hash、正确/错误 token、交易单号 trim/长度/重复、输入大小限制、备注隔离、JWT 签名/过期/issuer/audience、CSRF、状态转换与并发冲突、取消/退款、分页与 CORS。
-- 浏览器测试覆盖本地真实 Worker 的创建/提交/刷新/最近订单/凭证恢复，以及 390px、320px 布局和管理操作确认弹窗。管理 UI 测试的 API 响应是模拟数据，Access API 认证另有集成测试。
+- 浏览器测试覆盖无后端时的联系购买、账号复制、禁用 JavaScript 时的备用入口、实际下载文件校验，以及本地 Worker 的旧订单恢复、提交、刷新、390px 和 320px 布局与管理操作确认弹窗。管理 UI 测试的 API 响应是模拟数据，Access API 认证另有集成测试。
 - `check:launch` 仅检查配置是否填写；不能代替在线 DNS、Access 策略、TLS 或实际收款核对。
 - `dist/` 是 GitHub Pages 产物；`dist-worker/` 是 Worker 静态管理资源。不要把 `console/` 源目录作为 Pages 发布根目录。
 - `npm run preview` 用于检查生产静态产物；生产 CSP 不开放本机 API，因此完整本地订单流程使用 `npm run dev`。
@@ -160,7 +162,10 @@ npm run deploy:worker
 {
   "apiBase": "https://dirtyoctopus-shop-api.YOUR_SUBDOMAIN.workers.dev",
   "qq": "256246372",
-  "wechat": "CambridgePocketKnife"
+  "wechat": "CambridgePocketKnife",
+  "email": "yuandy24@icloud.com",
+  "discord": "dirtyoctopus",
+  "qqGroup": "974329105"
 }
 ```
 
@@ -301,7 +306,8 @@ npx wrangler d1 export dirtyoctopus-shop --remote --output=backups/orders-2026-1
 - [ ] Namecheap 只增加/更新 `shop` CNAME，Nameservers 与根域名 Portfolio 保持原状；无需配置 `api`。
 - [ ] `shop.dirtyoctopus.net` TLS 正常，Enforce HTTPS 已开启。
 - [ ] 用微信识别 `newpaymentwx.jpg`，核对收款对象和 ¥99.90；确认联系方式无误。
-- [ ] 在生产创建一笔小范围人工测试订单，验证：无凭证看不到、提交后仍等待核验、无 Access 登录无法管理、核验/完成/取消/退款含义正确。
+- [ ] 验证静态下载和购买弹窗。断开 Worker 后仍能查看、复制微信和个人 QQ，点击购买不创建订单。
+- [ ] 涉及旧订单系统的更改另行验证访问凭证、付款核验和管理权限。
 - [ ] 生产测试后对测试订单正确备注及处理；不要把未收到的真实付款标记已核验。
 - [ ] 备份一次 D1，并确认备份不在 Git 中。
 
@@ -317,14 +323,14 @@ npx wrangler d1 export dirtyoctopus-shop --remote --output=backups/orders-2026-1
 
 视觉设置独立存储在 `shop-visual-*`，重置视觉不会删除订单凭证。移动端默认关闭 CRT 曲面；系统减少动态效果的偏好会暂停动画和彩噪刷新。订单和后台直接显示内容，首页保留主站入口展开效果。
 
-QQ 讨论群在 `public/site-config.json` 的 `qqGroup` 中统一配置，目前为 `974329105`。首页提供群号和复制按钮；交易资料仍通过开发者个人 QQ／微信私聊核验。删除或留空 `qqGroup` 会隐藏讨论群入口，不影响购买。
+QQ 讨论群在 `public/site-config.json` 的 `qqGroup` 中统一配置，目前为 `974329105`。联系页提供群号和复制按钮。交易资料通过私聊核验。删除或留空 `qqGroup` 会隐藏讨论群入口，不影响购买。
 
 首页仅浏览插件，点击图片进入 `/plugins/spectral-corruptor/` 详情与试听；`/orders/` 显示本设备订单，`/contact/` 显示联系方式及 QQ 群。顶部导航对应独立页面。
 
 ## 2026-10 开售与内容管理
 
 - 正式开售：**北京时间 2026 年 10 月 6 日 21:09:09**（UTC `2026-10-06T13:09:09Z`）。唯一时间常量在 `shared/launch.ts`。到点自动放开，无须再次部署。`GET /api/sale` 返回服务器时间和开售状态；正式 Worker 在开售前拒绝创建订单。仅 `ENVIRONMENT=local` 且请求为 localhost 时允许本地提前测试。
-- 点击购买前检查服务端开售状态；未开售进入 `/waiting/` 大留白倒计时页。页面到点显示购买链接，不自动下单。客户端时间不构成后端授权。
+- 开售后已移除前端倒计时和开售状态轮询。旧的 `/waiting/` 链接直接跳到插件详情。
 - 新订单在创建后 **30 分钟**仍为 `PENDING_PAYMENT` 时变为 `EXPIRED`，不能继续提交交易单号、核验或完成。已经提交交易单号的订单不自动过期，因为提交本身不能证明付款与否。请求时精确检查，Worker 每五分钟也清理过期状态。遇到已经付款但超时的情况，买家应私聊提供原订单和付款证据，避免重复付款。
 - 管理后台增加编号前缀、状态、归档筛选，以及创建时间/编号升降序；筛选在服务端执行，分页沿用相同筛选条件。归档/恢复不删除记录、不改变支付状态，客户仍能用原凭证查看。
 - 支持者页 `/supporters/`：公开昵称、留言，只有后台能录入修改。每笔已核验或已完成订单最多一条，重复保存覆盖原条目；可取消公开，退款后自动不再公开。没有账户系统，因此同一人的多笔订单需由管理员人工识别，避免重复留名。公开 API 不返回订单号、交易单号、备注和访问凭证。昵称最多 60 字符、留言最多 1000 字符，均为纯文本。
@@ -337,4 +343,7 @@ QQ 讨论群在 `public/site-config.json` 的 `qqGroup` 中统一配置，目前
 ### 插件手册与公开下载
 
 详情页提供 `/manuals/Spectral_Corruptor_Manual_ZH.pdf`、`/manuals/Spectral_Corruptor_Manual_EN.pdf` 阅读入口，源文件原样放在 `public/manuals/`。
-Windows 和 macOS 下载在 `/api/sale` 确认开售后自动开放，直接使用 GitHub latest release ZIP 链接，无需订单、登录或激活码。开售前或状态无法确认时保持禁用，并自动重试。安装说明和 QQ 群提示始终显示。发布插件 Release 时需确保附件名称分别为 `SpectralCorruptor-Windows.zip`、`SpectralCorruptor-macOS.zip`。
+
+- Windows 沿用 GitHub 最新 Release 的 `SpectralCorruptor-Windows.zip`。
+- macOS 0.2.6 的安装包补丁单独托管在 `public/downloads/SpectralCorruptor-macOS-0.2.6-fixed.pkg`。SHA-256 为 `6c7cbdb367d9fd639f9fa74588eecd79f9b93d80f512d656a410c9be0a4343f1`。它只替换商店的 Mac 下载，GitHub Release 附件保持原样。
+- 发布下一个 Mac 版本时，同步更新 `plugins/spectral-corruptor/index.html` 的下载链接、版本及安装说明和 `tests/e2e/downloads.spec.ts` 的断言。0.2.6 专用链接保留原文件。

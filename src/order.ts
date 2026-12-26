@@ -4,7 +4,6 @@ import {
   api,
   busy,
   copy,
-  loadContacts,
   message,
   orderDetails,
   showStatus,
@@ -22,7 +21,6 @@ import { getSaved, saveOrder } from "./storage";
 
 const id = new URLSearchParams(location.search).get("id") ?? "";
 let token = getSaved(id)?.token;
-let contactsAvailable = false;
 let current: CustomerOrder | undefined;
 const submit = $<HTMLButtonElement>("#submit-reference");
 
@@ -44,9 +42,7 @@ function render(order: CustomerOrder) {
     order.status,
   );
   $("#payment-section").hidden = !editable;
-  $("#qr-panel").hidden =
-    order.status !== "PENDING_PAYMENT" || !contactsAvailable;
-  $("#contacts-unavailable").hidden = contactsAvailable;
+  $("#qr-panel").hidden = order.status !== "PENDING_PAYMENT";
   $("#after-submission").hidden =
     order.status === "PENDING_PAYMENT" ||
     order.status === "CANCELLED" ||
@@ -96,11 +92,6 @@ async function start() {
     return;
   }
   text("#order-id", id);
-  try {
-    contactsAvailable = await loadContacts();
-  } catch {
-    contactsAvailable = false;
-  }
   if (!token) {
     $("#restore-section").hidden = false;
     return;

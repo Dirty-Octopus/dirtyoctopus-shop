@@ -35,7 +35,7 @@ const save = (key, value) => {
 };
 if (old && main) {
   const fragment = document.createElement("template");
-  fragment.innerHTML = `${templates.filters}${templates.boot}<div id="site"><div class="outer-label"><span>DIRTY OCTOPUS®</span><span>INDEPENDENT AUDIO TOOLS</span></div><div class="shell" data-view="overview"><div class="chassis-rail chassis-rail-left"><i></i><i></i><i></i></div><div class="chassis-rail chassis-rail-right"><i></i><i></i><i></i></div>${templates.header}<div class="module-surface">${home ? templates.hero : ""}<div class="chassis-bridge"><i></i><i></i><i></i><i></i><i></i></div><div class="module-path"><span>OCTOPUS / <b>${home ? "SHOP" : "ORDERS"}</b></span><span>MANUAL PAYMENT REVIEW / DIRECT DELIVERY</span></div><div id="commerce-slot"></div></div><footer><span>DIRTY OCTOPUS / AUDIO TOOLS</span><a href="https://dirtyoctopus.net">作品集 ↗</a><a href="/admin/">订单管理 ↗</a></footer></div><div class="bottom-label"><span>CRAFTED FOR LISTENING.</span><span>HEADPHONES RECOMMENDED</span></div></div><div class="system-backdrop" hidden></div>${templates.settings}<div class="screen-bloom" aria-hidden="true"></div><div class="screen-diffusion" aria-hidden="true"></div><div class="screen-patina" aria-hidden="true"><canvas id="screen-noise"></canvas></div>`;
+  fragment.innerHTML = `${templates.filters}${templates.boot}<div id="site"><div class="outer-label"><span>DIRTY OCTOPUS®</span><span>INDEPENDENT AUDIO TOOLS</span></div><div class="shell" data-view="overview"><div class="chassis-rail chassis-rail-left"><i></i><i></i><i></i></div><div class="chassis-rail chassis-rail-right"><i></i><i></i><i></i></div>${templates.header}<div class="module-surface">${home ? templates.hero : ""}<div class="chassis-bridge"><i></i><i></i><i></i><i></i><i></i></div><div class="module-path"><span>OCTOPUS / <b>ORDERS</b></span><span>DIRECT CONTACT / MANUAL ACTIVATION</span></div><div id="commerce-slot"></div></div><footer><span>DIRTY OCTOPUS / AUDIO TOOLS</span><a href="https://dirtyoctopus.net">作品集 ↗</a><a href="/admin/">订单管理 ↗</a></footer></div><div class="bottom-label"><span>CRAFTED FOR LISTENING.</span><span>HEADPHONES RECOMMENDED</span></div></div><div class="system-backdrop" hidden></div>${templates.settings}<div class="screen-bloom" aria-hidden="true"></div><div class="screen-diffusion" aria-hidden="true"></div><div class="screen-patina" aria-hidden="true"><canvas id="screen-noise"></canvas></div>`;
   document.body.insertBefore(fragment.content, old);
   document.querySelector("#commerce-slot").append(main);
   old.remove();
@@ -90,7 +90,12 @@ if (old && main) {
         `<a class="nav ${(href === "/" ? home || location.pathname.startsWith("/plugins/") : location.pathname.startsWith(href)) ? "active" : ""}" href="${admin && href.startsWith("/") ? "https://shop.dirtyoctopus.net" + href : href}"><span>0${i}</span><b>${zh}</b><small>${en}</small></a>`,
     )
     .join("");
-  nav.querySelector(".active")?.setAttribute("aria-current", "page");
+  const activePage = nav.querySelector(".active");
+  if (activePage) {
+    activePage.setAttribute("aria-current", "page");
+    document.querySelector(".module-path b").textContent =
+      activePage.querySelector("small").textContent;
+  }
   document.querySelector('[data-icon="sliders-horizontal"]').textContent = "☷";
   const boot = document.querySelector("#boot");
   boot.querySelector("h1").innerHTML =

@@ -13,7 +13,7 @@ export function initScroll(engine, motionAllowed) {
   const scroll = (el, y) => el.scrollTo({ top: y, behavior: "instant" });
   const enabled = () =>
     !document.body.classList.contains("boot-visible") &&
-    !document.querySelector("#system-dialog").open;
+    !document.querySelector("dialog[open]");
   function rulerPosition() {
     const progress = clamp(root.scrollTop / (maxScroll(root) || 1), 0, 1);
     ruler.style.top = `${progress * (ruler.parentElement.clientHeight - ruler.offsetHeight)}px`;

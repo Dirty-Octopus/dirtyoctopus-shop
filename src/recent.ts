@@ -11,8 +11,7 @@ async function showRecent() {
     return;
   }
   if (!saved.length) {
-    list.textContent =
-      "这台设备还没有订单。购买后，可在这里继续付款或查看处理进度。";
+    list.textContent = "这台设备没有保存过商店订单。";
     return;
   }
   list.replaceChildren();

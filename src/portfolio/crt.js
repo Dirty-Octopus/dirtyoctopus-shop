@@ -74,7 +74,8 @@ export function initCrtLens(t) {
   const pointers = new Map();
   const active = () => enabled && !document.fullscreenElement;
   // Portal, chrome object and archive share the same optical surface.
-  const inputActive = active;
+  // Modal dialogs are in the browser's top layer, outside the distorted surface.
+  const inputActive = () => active() && !document.querySelector("dialog[open]:not(#system-dialog)");
   const chromium =
     /(?:Chrome|Chromium|Edg|OPR)\//.test(navigator.userAgent) &&
     !/iPhone|iPad|iPod/.test(navigator.userAgent);

@@ -25,7 +25,7 @@ export const statusLabels: Record<OrderStatus, string> = {
   COMPLETED: "已完成，激活码已通过 QQ / 微信发送",
   CANCELLED: "订单已取消",
   REFUNDED: "已人工退款",
-  EXPIRED: "订单已过期，请重新创建订单",
+  EXPIRED: "订单已过期，请联系开发者",
 };
 export interface CustomerOrder {
   id: string;

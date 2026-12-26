@@ -32,9 +32,7 @@ export async function api<T>(
   options: { token?: string; body?: unknown; admin?: boolean } = {},
 ): Promise<T> {
   if (!options.admin && !apiBase)
-    throw new Error(
-      "商店正在准备上线，暂未开放购买。已有订单请联系 QQ / 微信查询。",
-    );
+    throw new Error("暂时无法查询订单，请通过微信或 QQ 联系我。");
   const headers: Record<string, string> = {};
   if (options.token) headers.Authorization = `Bearer ${options.token}`;
   if (options.body !== undefined) headers["Content-Type"] = "application/json";
@@ -115,42 +113,20 @@ export function orderDetails(list: HTMLElement, order: CustomerOrder) {
   ])
     addDefinition(list, label, value);
 }
-export interface SiteConfig {
-  qq: string;
-  wechat: string;
-  qqGroup?: string;
-}
-export function contactReady(value: string) {
-  return Boolean(value.trim()) && value !== "REPLACE_ME";
-}
-export async function loadContacts(): Promise<boolean> {
-  const response = await fetch("/site-config.json", { cache: "no-store" });
-  if (!response.ok) throw new Error("联系方式加载失败，请刷新重试。");
-  const config = (await response.json()) as SiteConfig;
-  if (typeof config.qq !== "string" || typeof config.wechat !== "string")
-    throw new Error("商店联系方式配置无效。");
-  for (const el of document.querySelectorAll('[data-contact="qq"]'))
-    el.textContent = config.qq;
-  for (const el of document.querySelectorAll('[data-contact="wechat"]'))
-    el.textContent = config.wechat;
-  const group =
-    typeof config.qqGroup === "string" && /^\d{5,12}$/.test(config.qqGroup)
-      ? config.qqGroup
-      : "";
-  for (const el of document.querySelectorAll('[data-contact="qqGroup"]'))
-    el.textContent = group;
-  for (const el of document.querySelectorAll<HTMLElement>("[data-community]"))
-    el.hidden = !group;
-  return contactReady(config.qq) || contactReady(config.wechat);
-}
+const copyTimers = new WeakMap<HTMLButtonElement, number>();
 export async function copy(value: string, button: HTMLButtonElement) {
   try {
     await navigator.clipboard.writeText(value);
-    const label = button.textContent;
+    if (button.dataset.copyContact) message("");
+    button.dataset.originalLabel ??= button.textContent ?? "";
     button.textContent = "已复制";
-    setTimeout(() => {
-      button.textContent = label;
-    }, 1600);
+    clearTimeout(copyTimers.get(button));
+    copyTimers.set(
+      button,
+      window.setTimeout(() => {
+        button.textContent = button.dataset.originalLabel!;
+      }, 1600),
+    );
   } catch {
     message("自动复制不可用，请选中文本手动复制。", true);
   }

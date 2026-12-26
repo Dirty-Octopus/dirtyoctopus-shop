@@ -7,7 +7,7 @@
     <meta name="referrer" content="no-referrer" />
     <meta
       name="description"
-      content="Dirty Octopus 独立音频插件商店。Spectral Corruptor，探索频域里的声音。微信付款，人工核验与激活。"
+      content="Dirty Octopus 独立音频插件商店。Spectral Corruptor，探索频域里的声音。通过微信或 QQ 联系购买，人工交付激活码。"
     />
     <meta
       http-equiv="Content-Security-Policy"
@@ -50,13 +50,13 @@
               来自 Dirty Octopus
               的模块化频域声音处理插件。探索谐波、频移与频谱破坏，搭建属于你的信号链。
             </p>
-            <div class="purchase">
+            <form class="purchase" action="/contact/">
               <span class="price">¥99.90<small>CNY / 人工激活</small></span
-              ><button id="buy" class="button primary" disabled>
-                创建订单并购买 <span aria-hidden="true">↗</span>
+              ><button id="buy" class="button primary" aria-haspopup="dialog" aria-controls="purchase-dialog">
+                联系购买 <span aria-hidden="true">↗</span>
               </button>
-            </div>
-            <p class="muted small">微信扫码付款 · QQ / 微信人工交付激活码</p>
+            </form>
+            <p class="muted small">微信或 QQ 联系购买 · 人工发送激活码</p>
           </div>
           <figure class="preview">
             <div class="panel-bar">
@@ -77,29 +77,18 @@
             <figcaption>真实插件界面 <span>点击查看大图 ↗</span></figcaption>
           </figure>
         </section>
-        <div
-          id="message"
-          class="notice"
-          role="status"
-          aria-live="polite"
-          hidden
-        ></div>
-        <p id="setup-notice" class="notice" hidden>
-          商店正在准备上线，暂未开放购买。有问题请前往联系方式页，通过 QQ /
-          微信联系我。
-        </p>
-        <section id="recovery-backup" class="panel" hidden>
-          <h2>请先保存订单访问凭证</h2>
-          <p id="backup-id" class="mono"></p>
-          <label for="backup-token">仅自己保管，不要发给其他人</label
-          ><input id="backup-token" readonly />
-          <div class="actions">
-            <button id="copy-backup" class="button">复制访问凭证</button
-            ><a id="backup-order-link" class="button" href="/order/"
-              >打开订单</a
-            >
+        <dialog id="purchase-dialog" aria-labelledby="purchase-title" aria-describedby="purchase-info">
+          <div class="purchase-panel">
+            <div class="purchase-heading">
+              <span class="mono">SPECTRAL CORRUPTOR / ¥99.90</span>
+              <button id="close-purchase" aria-label="关闭" autofocus>×</button>
+            </div>
+            <h2 id="purchase-title">联系我购买</h2>
+            <p id="purchase-info">优先加我微信或 QQ，备注「购买插件」。也可以用邮箱或 Discord 联系我。</p>
+            <!-- direct-contacts -->
+            <p class="muted small">已付款请私发截图核对，别重复付款。</p>
           </div>
-        </section>
+        </dialog>
         <section class="plugin-resources" aria-labelledby="resources-title">
           <div class="section-title">
             <h2 id="resources-title">下载与手册</h2>
@@ -114,12 +103,12 @@
                 <a class="button" href="/manuals/Spectral_Corruptor_Manual_EN.pdf" target="_blank" rel="noopener">English manual ↗</a>
               </div>
               <h3>下载插件</h3>
-              <p id="download-status" role="status">下载未开放 · 北京时间 2026 年 10 月 6 日 21:09:09 开放</p>
+              <p>选择你的系统即可下载，激活方式见下方。</p>
               <div class="actions">
-                <button id="download-windows" class="button" disabled>Windows · 下载未开放</button>
-                <button id="download-macos" class="button" disabled>macOS · 下载未开放</button>
+                <a id="download-windows" class="button primary" href="https://github.com/Dirty-Octopus/spectral-corruptor-plugin/releases/latest/download/SpectralCorruptor-Windows.zip">Windows · ZIP ↓</a>
+                <a id="download-macos" class="button primary" href="/downloads/SpectralCorruptor-macOS-0.2.6-fixed.pkg" download>macOS 0.2.6 · PKG ↓</a>
               </div>
-              <p class="muted small">开售后直接下载，无需订单或激活码。插件激活请按下方购买流程办理。</p>
+              <p class="muted small">此安装包补丁仅适用于 macOS 版 0.2.6。<a class="text-link" href="https://github.com/Dirty-Octopus/spectral-corruptor-plugin/releases" target="_blank" rel="noopener">其他版本 ↗</a></p>
             </div>
             <aside class="install-notice" aria-labelledby="install-title">
               <p class="eyebrow">INSTALLATION / 请先阅读</p>
@@ -128,15 +117,15 @@
               <p>先解压 ZIP，将压缩包内的三个文件全部拖入 DAW 的 VST3 插件文件夹，放在一起，不要遗漏。默认路径：</p>
               <code>C:\Program Files\Common Files\VST3</code>
               <h4>macOS</h4>
-              <p>先解压 ZIP，可按需安装 Standalone、AU 或 VST3：</p>
+              <p>保存工程并退出 DAW。双击 .pkg 安装包（未签名），按提示选择需要的组件。各组件默认安装在以下位置。</p>
               <ul>
                 <li>Standalone（独立应用） → <code>/Applications</code></li>
                 <li>AU（.component） → <code>/Library/Audio/Plug-Ins/Components</code></li>
                 <li>VST3（.vst3） → <code>/Library/Audio/Plug-Ins/VST3</code></li>
               </ul>
-              <p>这里的 Library 是系统磁盘根目录的“资源库”。在 Finder 选择“前往 → 前往文件夹”，粘贴对应路径；复制时可能需要管理员密码。</p>
+              <p>这里的 Library 是系统磁盘根目录的“资源库”。在 Finder 选择“前往 → 前往文件夹”，粘贴对应路径即可查看。</p>
               <p>安装完成后重启 DAW，并重新扫描插件。Standalone 可直接从“应用程序”打开。</p>
-              <p class="install-help">安装或使用遇到问题？加入 QQ 群：<strong data-contact="qqGroup">974329105</strong>，说明系统、DAW 和问题情况。</p>
+              <p class="install-help" data-community>安装或使用遇到问题？加入 QQ 群：<strong data-contact="qqGroup">__QQ_GROUP__</strong>，说明系统、DAW 和问题情况。</p>
             </aside>
           </div>
         </section>
@@ -194,35 +183,34 @@
         </section>
         <section class="how-section" aria-labelledby="how-title">
           <div class="section-title">
-            <h2 id="how-title">购买后，如何激活？</h2>
-            <span class="mono">人工核验 / MANUAL DELIVERY</span>
+            <h2 id="how-title">如何购买和激活？</h2>
+            <span class="mono">人工交付 / MANUAL DELIVERY</span>
           </div>
           <ol class="process-strip">
             <li>
               <b>01</b>
               <div>
-                <h3>扫码付款</h3>
-                <p>创建订单，使用微信支付 ¥99.90。</p>
+                <h3>加我好友</h3>
+                <p>优先用微信或 QQ，告诉我你想购买 Spectral Corruptor。</p>
               </div>
             </li>
             <li>
               <b>02</b>
               <div>
-                <h3>提交交易单号</h3>
-                <p>从微信账单复制交易单号，粘贴到订单页。</p>
+                <h3>私聊确认付款</h3>
+                <p>和我确认付款方式，付款后把插件里的 Machine ID 私发给我。</p>
               </div>
             </li>
             <li>
               <b>03</b>
               <div>
-                <h3>联系我完成激活</h3>
-                <p>通过 QQ / 微信发送订单号、付款截图和 Machine ID。</p>
+                <h3>输入激活码</h3>
+                <p>我核对收款后会发给你激活码（Activation Code），复制到插件里即可激活。</p>
               </div>
             </li>
           </ol>
           <p class="flow-note">
-            提交交易单号后，我会人工核对付款，再通过 QQ / 微信发送 Activation
-            Code。请勿重复付款。
+            已经付款但还没激活？请<a class="text-link" href="/contact/">联系我 ↗</a> 并私发付款截图。如有原订单号请一并发来，切勿重复付款。
           </p>
         </section>
       </main>
@@ -231,7 +219,7 @@
       </footer>
     </div>
     <noscript
-      ><p class="notice">购买与查看订单需要启用 JavaScript。</p></noscript
+      ><p class="notice">请前往<a href="/contact/">联系方式页</a>加我好友购买。</p></noscript
     >
   </body>
 </html>
